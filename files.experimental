@@ -11,9 +11,6 @@
 # the ssh proxy will likely be promoted to systemd-container
 %dir %{_distconfdir}/ssh
 %dir %{_distconfdir}/ssh/ssh_config.d
-%if %{with sd_boot}
-%dir %{_prefix}/lib/nvpcr
-%endif
 %if %{without bootstrap}
 %dir %{_sysconfdir}/systemd/oomd.conf.d
 %endif
@@ -27,27 +24,39 @@
 %if %{without bootstrap}
 %dir %{_unitdir}/system-install.target.wants
 %endif
+%if %{with upstream}
+%dir %{_userunitdir}/app-.scope.d/
+%dir %{_userunitdir}/app-.service.d/
+%endif
 # Main config files have been replaced in favor of drop-ins.
 %ghost %attr(0644,root,root) %{_sysconfdir}/systemd/oomd.conf
 %if %{without bootstrap}
 %{_bindir}/oomctl
 %endif
+%if %{with upstream}
+%{_bindir}/ptyctl
+%endif
 %{_bindir}/storagectl
+%if %{with upstream}
+%{_bindir}/systemd-manifest
+%endif
 %{_bindir}/systemd-mstack
 %{_bindir}/systemd-mute-console
 %if %{without bootstrap}
 %{_bindir}/systemd-sysinstall
-%if %{without upstream}
-%{_bindir}/systemd-sysupdate
-%endif
 %{_bindir}/updatectl
 %{_datadir}/bash-completion/completions/oomctl
-%{_datadir}/bash-completion/completions/storagectl
-%{_datadir}/bash-completion/completions/systemd-sysinstall
 %if %{with upstream}
+%{_datadir}/bash-completion/completions/ptyctl
+%endif
+%{_datadir}/bash-completion/completions/storagectl
+%if %{with upstream}
+%{_datadir}/bash-completion/completions/systemd-manifest
+%{_datadir}/bash-completion/completions/systemd-pty-forward
+%endif
+%{_datadir}/bash-completion/completions/systemd-sysinstall
 %{_datadir}/bash-completion/completions/systemd-sysupdate
 %{_datadir}/bash-completion/completions/updatectl
-%endif
 %{_datadir}/dbus-1/interfaces/org.freedesktop.oom1.Manager.xml
 %{_datadir}/dbus-1/interfaces/org.freedesktop.sysupdate1.Job.xml
 %{_datadir}/dbus-1/interfaces/org.freedesktop.sysupdate1.Manager.xml
@@ -56,61 +65,81 @@
 %{_datadir}/dbus-1/system-services/org.freedesktop.sysupdate1.service
 %{_datadir}/dbus-1/system.d/org.freedesktop.oom1.conf
 %{_datadir}/dbus-1/system.d/org.freedesktop.sysupdate1.conf
+%if %{with upstream}
+%{_datadir}/polkit-1/actions/io.systemd.PTYBroker.policy
+%{_datadir}/polkit-1/actions/io.systemd.VarlinkMonitor.policy
+%endif
 %{_datadir}/polkit-1/actions/io.systemd.imds.policy
 %endif
 %{_datadir}/polkit-1/actions/io.systemd.storage.policy
 %if %{without bootstrap}
-%if %{with upstream}
 %{_datadir}/polkit-1/actions/io.systemd.sysinstall.policy
-%endif
 %{_datadir}/polkit-1/actions/org.freedesktop.sysupdate1.policy
 %{_datadir}/zsh/site-functions/_oomctl
-%{_datadir}/zsh/site-functions/_storagectl
-%{_datadir}/zsh/site-functions/_systemd-sysinstall
 %if %{with upstream}
+%{_datadir}/zsh/site-functions/_ptyctl
+%endif
+%{_datadir}/zsh/site-functions/_storagectl
+%if %{with upstream}
+%{_datadir}/zsh/site-functions/_systemd-manifest
+%{_datadir}/zsh/site-functions/_systemd-pty-forward
+%endif
+%{_datadir}/zsh/site-functions/_systemd-sysinstall
 %{_datadir}/zsh/site-functions/_systemd-sysupdate
 %{_datadir}/zsh/site-functions/_updatectl
-%endif
 %endif
 %{_distconfdir}/ssh/ssh_config.d/20-systemd-ssh-proxy.conf
 %if %{with docs}
 %{_mandir}/man1/mount.mstack.1.gz
 %{_mandir}/man1/mount.storage.1.gz
 %{_mandir}/man1/oomctl.1.gz
+%if %{with upstream}
+%{_mandir}/man1/ptyctl.1.gz
+%endif
 %{_mandir}/man1/storagectl.1.gz
+%if %{with upstream}
+%{_mandir}/man1/systemd-firstboot.socket.1.gz
+%{_mandir}/man1/systemd-firstboot@.service.1.gz
+%{_mandir}/man1/systemd-imds-import-initrd.service.1.gz
+%endif
 %{_mandir}/man1/systemd-imds-import.service.1.gz
 %{_mandir}/man1/systemd-imds.1.gz
-%{_mandir}/man1/systemd-keyutil.1.gz
+%if %{with upstream}
+%{_mandir}/man1/systemd-manifest.1.gz
+%endif
 %{_mandir}/man1/systemd-mstack.1.gz
 %{_mandir}/man1/systemd-mute-console.1.gz
 %{_mandir}/man1/systemd-mute-console.socket.1.gz
 %{_mandir}/man1/systemd-mute-console@.service.1.gz
 %{_mandir}/man1/systemd-report.1.gz
-%{_mandir}/man1/systemd-sbsign.1.gz
 %{_mandir}/man1/systemd-ssh-issue.1.gz
 %{_mandir}/man1/systemd-ssh-proxy.1.gz
 %{_mandir}/man1/updatectl.1.gz
-%if %{with upstream}
 %{_mandir}/man5/clonetab.5.gz
+%if %{with upstream}
+%{_mandir}/man5/machine-tags.d.5.gz
 %endif
 %{_mandir}/man5/oomd.conf.5.gz
 %{_mandir}/man5/oomd.conf.d.5.gz
 %{_mandir}/man5/org.freedesktop.oom1.5.gz
 %{_mandir}/man5/org.freedesktop.sysupdate1.5.gz
 %if %{with upstream}
-%{_mandir}/man5/sysupdate.components.5.gz
+%{_mandir}/man5/report-geoip.conf.5.gz
+%{_mandir}/man5/report-geoip.conf.d.5.gz
 %endif
+%{_mandir}/man5/sysupdate.components.5.gz
 %{_mandir}/man5/sysupdate.d.5.gz
 %{_mandir}/man5/sysupdate.features.5.gz
 %{_mandir}/man7/systemd.mstack.7.gz
 %{_mandir}/man8/systemd-bsod.8.gz
 %{_mandir}/man8/systemd-bsod.service.8.gz
-%if %{with upstream}
 %{_mandir}/man8/systemd-clonesetup-generator.8.gz
 %{_mandir}/man8/systemd-clonesetup.8.gz
 %{_mandir}/man8/systemd-clonesetup@.service.8.gz
 %{_mandir}/man8/systemd-coredump-register.service.8.gz
 %{_mandir}/man8/systemd-coredumpd.service.8.gz
+%if %{with upstream}
+%{_mandir}/man8/systemd-efivars-clear.service.8.gz
 %endif
 %{_mandir}/man8/systemd-factory-reset-complete.service.8.gz
 %{_mandir}/man8/systemd-factory-reset-generator.8.gz
@@ -124,7 +153,14 @@
 %{_mandir}/man8/systemd-imdsd.socket.8.gz
 %{_mandir}/man8/systemd-imdsd@.service.8.gz
 %if %{with upstream}
+%{_mandir}/man8/systemd-journald-metrics.socket.8.gz
+%{_mandir}/man8/systemd-keyring-setup.8.gz
+%{_mandir}/man8/systemd-keyring-setup.service.8.gz
+%{_mandir}/man8/systemd-logind-metrics.socket.8.gz
+%endif
 %{_mandir}/man8/systemd-machine-tag@.service.8.gz
+%if %{with upstream}
+%{_mandir}/man8/systemd-machine-tags.service.8.gz
 %endif
 %{_mandir}/man8/systemd-oomd.8.gz
 %{_mandir}/man8/systemd-oomd.service.8.gz
@@ -138,9 +174,32 @@
 %{_mandir}/man8/systemd-pcrlock-secureboot-policy.service.8.gz
 %endif
 %if %{with upstream}
+%{_mandir}/man8/systemd-ptybrokerd.8.gz
+%{_mandir}/man8/systemd-ptybrokerd.service.8.gz
+%{_mandir}/man8/systemd-report-diskhealth.8.gz
+%{_mandir}/man8/systemd-report-diskhealth.socket.8.gz
+%{_mandir}/man8/systemd-report-diskhealth@.service.8.gz
+%{_mandir}/man8/systemd-report-diskspace.8.gz
+%{_mandir}/man8/systemd-report-diskspace.socket.8.gz
+%{_mandir}/man8/systemd-report-diskspace@.service.8.gz
+%endif
 %{_mandir}/man8/systemd-report-files.8.gz
 %{_mandir}/man8/systemd-report-files.socket.8.gz
 %{_mandir}/man8/systemd-report-files@.service.8.gz
+%if %{with upstream}
+%{_mandir}/man8/systemd-report-geoip.8.gz
+%{_mandir}/man8/systemd-report-geoip.socket.8.gz
+%{_mandir}/man8/systemd-report-geoip@.service.8.gz
+%{_mandir}/man8/systemd-report-hwmon.8.gz
+%{_mandir}/man8/systemd-report-hwmon.socket.8.gz
+%{_mandir}/man8/systemd-report-hwmon@.service.8.gz
+%{_mandir}/man8/systemd-report-netstat.8.gz
+%{_mandir}/man8/systemd-report-netstat.socket.8.gz
+%{_mandir}/man8/systemd-report-netstat@.service.8.gz
+%{_mandir}/man8/systemd-report-power-source.8.gz
+%{_mandir}/man8/systemd-report-power-source.socket.8.gz
+%{_mandir}/man8/systemd-report-power-source@.service.8.gz
+%endif
 %{_mandir}/man8/systemd-report-sign-plain.8.gz
 %{_mandir}/man8/systemd-report-sign-plain.socket.8.gz
 %{_mandir}/man8/systemd-report-sign-plain@.service.8.gz
@@ -150,7 +209,6 @@
 %{_mandir}/man8/systemd-report-sign-tsm.8.gz
 %{_mandir}/man8/systemd-report-sign-tsm.socket.8.gz
 %{_mandir}/man8/systemd-report-sign-tsm@.service.8.gz
-%endif
 %{_mandir}/man8/systemd-ssh-generator.8.gz
 %{_mandir}/man8/systemd-storage-block.8.gz
 %{_mandir}/man8/systemd-storage-block.socket.8.gz
@@ -162,15 +220,11 @@
 %{_mandir}/man8/systemd-storagetm.service.8.gz
 %{_mandir}/man8/systemd-sysinstall.8.gz
 %{_mandir}/man8/systemd-sysinstall.service.8.gz
-%if %{with upstream}
 %{_mandir}/man8/systemd-sysupdate-auto-enable.service.8.gz
-%endif
 %{_mandir}/man8/systemd-sysupdate-reboot.service.8.gz
 %{_mandir}/man8/systemd-sysupdate-reboot.timer.8.gz
-%if %{with upstream}
 %{_mandir}/man8/systemd-sysupdate-update.service.8.gz
 %{_mandir}/man8/systemd-sysupdate-update.timer.8.gz
-%endif
 %{_mandir}/man8/systemd-sysupdate.8.gz
 %{_mandir}/man8/systemd-sysupdate.service.8.gz
 %{_mandir}/man8/systemd-sysupdate.timer.8.gz
@@ -178,20 +232,10 @@
 %{_mandir}/man8/systemd-sysupdated.service.8.gz
 %if %{with sd_boot}
 %{_mandir}/man8/systemd-tpm2-clear.service.8.gz
-%{_mandir}/man8/systemd-tpm2-generator.8.gz
-%{_mandir}/man8/systemd-tpm2-setup-early.service.8.gz
-%{_mandir}/man8/systemd-tpm2-setup.8.gz
-%{_mandir}/man8/systemd-tpm2-setup.service.8.gz
 %{_mandir}/man8/systemd-tpm2-swtpm.8.gz
 %{_mandir}/man8/systemd-tpm2-swtpm.service.8.gz
 %endif
 %{_mandir}/man8/systemd-validatefs@.service.8.gz
-%endif
-%if %{with sd_boot}
-%{_prefix}/lib/nvpcr/cryptsetup.nvpcr
-%{_prefix}/lib/nvpcr/hardware.nvpcr
-%{_prefix}/lib/nvpcr/login.nvpcr
-%{_prefix}/lib/nvpcr/verity.nvpcr
 %endif
 %{_sbindir}/mount.mstack
 %{_sbindir}/mount.storage
@@ -208,30 +252,50 @@
 %endif
 %if %{without bootstrap}
 %{_systemd_util_dir}/oomd.conf
-%{_systemd_util_dir}/systemd-bsod
 %endif
 %if %{with upstream}
+%{_systemd_util_dir}/report-geoip.conf
+%endif
+%if %{without bootstrap}
+%{_systemd_util_dir}/systemd-bsod
+%endif
 %{_systemd_util_dir}/systemd-clonesetup
+%if %{with upstream}
+%if %{with sd_boot}
+%{_systemd_util_dir}/systemd-efivars-clear
+%endif
 %endif
 %{_systemd_util_dir}/systemd-factory-reset
 %if %{without bootstrap}
 %{_systemd_util_dir}/systemd-imds
 %{_systemd_util_dir}/systemd-imdsd
-%{_systemd_util_dir}/systemd-keyutil
+%if %{with upstream}
+%{_systemd_util_dir}/systemd-keyring-setup
+%endif
 %{_systemd_util_dir}/systemd-oomd
+%endif
+%if %{with upstream}
+%{_systemd_util_dir}/systemd-ptybrokerd
 %endif
 %{_systemd_util_dir}/systemd-report
 %{_systemd_util_dir}/systemd-report-basic
 %{_systemd_util_dir}/systemd-report-cgroup
 %if %{with upstream}
+%{_systemd_util_dir}/systemd-report-diskhealth
+%{_systemd_util_dir}/systemd-report-diskspace
+%endif
 %{_systemd_util_dir}/systemd-report-files
-%{_systemd_util_dir}/systemd-report-sign-plain
-%{_systemd_util_dir}/systemd-report-sign-tpm2
-%{_systemd_util_dir}/systemd-report-sign-tsm
+%if %{with upstream}
+%{_systemd_util_dir}/systemd-report-geoip
+%{_systemd_util_dir}/systemd-report-hwmon
+%{_systemd_util_dir}/systemd-report-netstat
+%{_systemd_util_dir}/systemd-report-power-source
 %endif
 %if %{without bootstrap}
-%{_systemd_util_dir}/systemd-sbsign
+%{_systemd_util_dir}/systemd-report-sign-plain
+%{_systemd_util_dir}/systemd-report-sign-tpm2
 %endif
+%{_systemd_util_dir}/systemd-report-sign-tsm
 %{_systemd_util_dir}/systemd-ssh-issue
 %{_systemd_util_dir}/systemd-ssh-proxy
 %{_systemd_util_dir}/systemd-storage-block
@@ -243,29 +307,26 @@
 %endif
 %if %{with sd_boot}
 %{_systemd_util_dir}/systemd-tpm2-clear
-%{_systemd_util_dir}/systemd-tpm2-setup
 %{_systemd_util_dir}/systemd-tpm2-swtpm
 %endif
 %{_systemd_util_dir}/systemd-validatefs
 %if %{with upstream}
-%{_systemdgeneratordir}/systemd-clonesetup-generator
+%{_systemd_util_dir}/systemd-varlink-monitord
 %endif
+%{_systemdgeneratordir}/systemd-clonesetup-generator
 %{_systemdgeneratordir}/systemd-factory-reset-generator
 %if %{without bootstrap}
 %{_systemdgeneratordir}/systemd-imds-generator
 %endif
 # ssh-generator: in the futur to be moved to the main package
 %{_systemdgeneratordir}/systemd-ssh-generator
-%if %{with sd_boot}
-%{_systemdgeneratordir}/systemd-tpm2-generator
-%endif
 %if %{without bootstrap}
 %{_sysusersdir}/systemd-imds.conf
 %{_sysusersdir}/systemd-oom.conf
 %{_udevhwdbdir}/40-imds.hwdb
-%if %{with upstream}
-%{_unitdir}/clonesetup.target
 %endif
+%{_unitdir}/clonesetup.target
+%if %{without bootstrap}
 %{_unitdir}/dbus-org.freedesktop.sysupdate1.service
 %endif
 %{_unitdir}/factory-reset-now.target
@@ -274,23 +335,27 @@
 %{_unitdir}/initrd.target.wants/systemd-bsod.service
 %endif
 %{_unitdir}/sockets.target.wants/systemd-factory-reset.socket
+%if %{with upstream}
+%{_unitdir}/sockets.target.wants/systemd-firstboot.socket
+%endif
 %{_unitdir}/sockets.target.wants/systemd-journalctl.socket
 %{_unitdir}/sockets.target.wants/systemd-mute-console.socket
 %{_unitdir}/sockets.target.wants/systemd-storage-block.socket
 %{_unitdir}/sockets.target.wants/systemd-storage-fs.socket
-%if %{with upstream}
+%if %{without bootstrap}
 %{_unitdir}/sockets.target.wants/systemd-sysinstall.socket
 %{_unitdir}/sockets.target.wants/systemd-sysupdate.socket
+%if %{with upstream}
+%{_unitdir}/sockets.target.wants/systemd-varlink-monitord.socket
 %endif
-%if %{without bootstrap}
 %{_unitdir}/storage-target-mode.target
 %endif
-%if %{with sd_boot}
-%if %{with upstream}
 %{_unitdir}/sysinit.target.wants/clonesetup.target
+%if %{with upstream}
+%if %{without bootstrap}
+%{_unitdir}/sysinit.target.wants/systemd-keyring-setup.service
 %endif
-%{_unitdir}/sysinit.target.wants/systemd-tpm2-setup-early.service
-%{_unitdir}/sysinit.target.wants/systemd-tpm2-setup.service
+%{_unitdir}/sysinit.target.wants/systemd-machine-tags.service
 %endif
 %{_unitdir}/system-install.target
 %if %{without bootstrap}
@@ -299,34 +364,46 @@
 %{_unitdir}/system-systemd\x2dmute\x2dconsole.slice
 %if %{without bootstrap}
 %{_unitdir}/systemd-bsod.service
-%endif
-%if %{with upstream}
 %{_unitdir}/systemd-coredump-register.service
 %{_unitdir}/systemd-coredumpd.service
+%if %{with upstream}
+%{_unitdir}/systemd-efivars-clear.service
+%endif
 %endif
 %{_unitdir}/systemd-factory-reset-complete.service
 %{_unitdir}/systemd-factory-reset-reboot.service
 %{_unitdir}/systemd-factory-reset-request.service
 %{_unitdir}/systemd-factory-reset.socket
 %{_unitdir}/systemd-factory-reset@.service
+%if %{with upstream}
+%{_unitdir}/systemd-firstboot.socket
+%{_unitdir}/systemd-firstboot@.service
+%endif
 %if %{without bootstrap}
 %{_unitdir}/systemd-imds-early-network.service
-%{_unitdir}/systemd-imds-import.service
 %if %{with upstream}
+%{_unitdir}/systemd-imds-import-initrd.service
+%endif
+%{_unitdir}/systemd-imds-import.service
 %{_unitdir}/systemd-imds-metrics.socket
 %{_unitdir}/systemd-imds-metrics@.service
-%endif
 %{_unitdir}/systemd-imdsd.socket
 %{_unitdir}/systemd-imdsd@.service
 %endif
-%if %{with upstream}
 %{_unitdir}/systemd-journalctl-metrics.socket
 %{_unitdir}/systemd-journalctl-metrics@.service
-%endif
 %{_unitdir}/systemd-journalctl.socket
 %{_unitdir}/systemd-journalctl@.service
 %if %{with upstream}
+%{_unitdir}/systemd-journald-metrics.socket
+%if %{without bootstrap}
+%{_unitdir}/systemd-keyring-setup.service
+%endif
+%{_unitdir}/systemd-logind-metrics.socket
+%endif
 %{_unitdir}/systemd-machine-tag@.service
+%if %{with upstream}
+%{_unitdir}/systemd-machine-tags.service
 %endif
 %{_unitdir}/systemd-mute-console.socket
 %{_unitdir}/systemd-mute-console@.service
@@ -345,24 +422,43 @@
 %{_unitdir}/systemd-pcrlock-make-policy.service
 %{_unitdir}/systemd-pcrlock-secureboot-authority.service
 %{_unitdir}/systemd-pcrlock-secureboot-policy.service
-%{_unitdir}/systemd-pcrlock@.service
+%endif
+%if %{with upstream}
+%{_unitdir}/systemd-ptybrokerd.service
+%{_unitdir}/systemd-ptybrokerd.socket
 %endif
 %{_unitdir}/systemd-report-basic.socket
 %{_unitdir}/systemd-report-basic@.service
 %{_unitdir}/systemd-report-cgroup.socket
 %{_unitdir}/systemd-report-cgroup@.service
 %if %{with upstream}
+%{_unitdir}/systemd-report-diskhealth.socket
+%{_unitdir}/systemd-report-diskhealth@.service
+%{_unitdir}/systemd-report-diskspace.socket
+%{_unitdir}/systemd-report-diskspace@.service
+%endif
 %{_unitdir}/systemd-report-files.socket
 %{_unitdir}/systemd-report-files@.service
+%if %{with upstream}
+%{_unitdir}/systemd-report-geoip.socket
+%{_unitdir}/systemd-report-geoip@.service
+%{_unitdir}/systemd-report-hwmon.socket
+%{_unitdir}/systemd-report-hwmon@.service
+%{_unitdir}/systemd-report-netstat.socket
+%{_unitdir}/systemd-report-netstat@.service
+%{_unitdir}/systemd-report-power-source.socket
+%{_unitdir}/systemd-report-power-source@.service
+%endif
+%if %{without bootstrap}
 %{_unitdir}/systemd-report-sign-plain.socket
 %{_unitdir}/systemd-report-sign-plain@.service
 %{_unitdir}/systemd-report-sign-tpm2.socket
 %{_unitdir}/systemd-report-sign-tpm2@.service
+%endif
 %{_unitdir}/systemd-report-sign-tsm.socket
 %{_unitdir}/systemd-report-sign-tsm@.service
 %{_unitdir}/systemd-report.socket
 %{_unitdir}/systemd-report@.service
-%endif
 %{_unitdir}/systemd-storage-block.socket
 %{_unitdir}/systemd-storage-block@.service
 %{_unitdir}/systemd-storage-fs.socket
@@ -370,44 +466,51 @@
 %if %{without bootstrap}
 %{_unitdir}/systemd-storagetm.service
 %{_unitdir}/systemd-sysinstall.service
-%if %{with upstream}
 %{_unitdir}/systemd-sysinstall.socket
 %{_unitdir}/systemd-sysinstall@.service
 %{_unitdir}/systemd-sysupdate-auto-enable.service
+%endif
+%if %{with sd_boot}
 %{_unitdir}/systemd-sysupdate-notify-bootctl.socket
 %{_unitdir}/systemd-sysupdate-notify-bootctl@.service
 %{_unitdir}/systemd-sysupdate-notify-pcrlock.socket
 %{_unitdir}/systemd-sysupdate-notify-pcrlock@.service
+%endif
 %{_unitdir}/systemd-sysupdate-notify-sysext.socket
 %{_unitdir}/systemd-sysupdate-notify-sysext@.service
-%endif
+%if %{without bootstrap}
 %{_unitdir}/systemd-sysupdate-reboot.service
 %{_unitdir}/systemd-sysupdate-reboot.timer
-%if %{with upstream}
 %{_unitdir}/systemd-sysupdate-update.service
 %{_unitdir}/systemd-sysupdate-update.timer
-%endif
 %{_unitdir}/systemd-sysupdate.service
-%if %{with upstream}
 %{_unitdir}/systemd-sysupdate.socket
-%endif
 %{_unitdir}/systemd-sysupdate.timer
-%if %{with upstream}
 %{_unitdir}/systemd-sysupdate@.service
-%endif
 %{_unitdir}/systemd-sysupdated.service
 %endif
 %if %{with sd_boot}
 %{_unitdir}/systemd-tpm2-clear.service
-%{_unitdir}/systemd-tpm2-setup-early.service
-%{_unitdir}/systemd-tpm2-setup.service
 %{_unitdir}/systemd-tpm2-swtpm.service
 %endif
 %{_unitdir}/systemd-validatefs@.service
+%if %{with upstream}
+%{_unitdir}/systemd-varlink-monitord.socket
+%{_unitdir}/systemd-varlink-monitord@.service
+%{_userunitdir}/app-.scope.d/10-defaults.conf
+%{_userunitdir}/app-.service.d/10-defaults.conf
+%endif
 %{_userunitdir}/sockets.target.wants/systemd-journalctl.socket
+%if %{with upstream}
+%{_userunitdir}/sockets.target.wants/systemd-ptybrokerd.socket
+%endif
 %{_userunitdir}/sockets.target.wants/systemd-storage-fs.socket
 %{_userunitdir}/systemd-journalctl.socket
 %{_userunitdir}/systemd-journalctl@.service
+%if %{with upstream}
+%{_userunitdir}/systemd-ptybrokerd.service
+%{_userunitdir}/systemd-ptybrokerd.socket
+%endif
 %{_userunitdir}/systemd-storage-fs.socket
 %{_userunitdir}/systemd-storage-fs@.service
 /usr/etc/profile.d/80-systemd-osc-context.sh

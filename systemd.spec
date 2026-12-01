@@ -31,13 +31,18 @@
 %bcond_with obs_service_set_version
 
 %if %{without obs_service_set_version}
-%define systemd_version    261.4
+%define systemd_version    262.2
 %define systemd_release    0
 %define archive_version    %{nil}
 %endif
 
 %define _testsuitedir %{_systemd_util_dir}/tests
 %define xinitconfdir  %{?_distconfdir}%{!?_distconfdir:%{_sysconfdir}}/X11/xinit
+
+%if 0%{?__isa_bits} == 32
+# Too many zstd threads exhaust the 32-bit address space on big workers
+%global _binary_payload w19T4.zstdio
+%endif
 
 # Similar to 'with' macro but return true/false. The value when the condition is
 # verified can be redefined when a second parameter is passed.
@@ -134,6 +139,8 @@ BuildRequires:  libxslt-tools
 BuildRequires:  python3-lxml
 %endif
 %if %{with upstream}
+BuildRequires:  rust
+BuildRequires:  rust-bindgen
 # The following packages are only required by the execution of the unit tests
 # during the 'check' section (currently only run for upstream builds).
 BuildRequires:  acl
@@ -249,6 +256,7 @@ Patch:          0001-Drop-or-soften-some-upstream-warnings.patch
 # and will be removed as soon as a proper fix is merged by upstream.
 Patch:          5001-Revert-udev-update-devlink-with-the-newer-device-nod.patch
 Patch:          5002-Revert-udev-revert-workarounds-for-issues-caused-by-.patch
+Patch:          5003-hostname-setup-label-the-default-hostname-hint-file.patch
 %endif
 
 %description
@@ -656,7 +664,7 @@ Components that turn out to be stable and considered as fully supported will be
 merged into the main package or moved into a dedicated package.
 
 Currently this package contains the following features : bsod, oomd,
-ssh-generator, storagetm, sysupdate, tpm2-setup and userwork.
+ssh-generator, storagetm, sysupdate and userwork.
 
 Have fun (at your own risk).
 
@@ -834,6 +842,9 @@ for the C APIs.
         -Dsysupdate=%{disabled_with bootstrap} \
         -Dsysupdated=%{disabled_with bootstrap} \
         -Dvmspawn=%{disabled_with bootstrap} \
+%if %{with upstream}
+        -Drust=%{disabled_with bootstrap} \
+%endif
         \
         -Dtests=%{when testsuite unsafe} \
         -Dinstall-tests=%{when testsuite} \
