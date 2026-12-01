@@ -444,6 +444,9 @@
 %{_udevrulesdir}/80-drivers.rules
 %endif
 %{_udevrulesdir}/80-net-setup-link.rules
+%if %{with upstream}
+%{_udevrulesdir}/80-thunderbolt.rules
+%endif
 %{_udevrulesdir}/81-net-bridge.rules
 %{_udevrulesdir}/81-net-dhcp.rules
 %{_udevrulesdir}/82-net-auto-link-local.rules

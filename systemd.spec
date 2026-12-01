@@ -844,6 +844,7 @@ for the C APIs.
         -Dvmspawn=%{disabled_with bootstrap} \
 %if %{with upstream}
         -Drust=%{disabled_with bootstrap} \
+        -Defi-secondary-arch=disabled \
 %endif
         \
         -Dtests=%{when testsuite unsafe} \

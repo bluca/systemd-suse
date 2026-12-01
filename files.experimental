@@ -352,9 +352,6 @@
 %endif
 %{_unitdir}/sysinit.target.wants/clonesetup.target
 %if %{with upstream}
-%if %{without bootstrap}
-%{_unitdir}/sysinit.target.wants/systemd-keyring-setup.service
-%endif
 %{_unitdir}/sysinit.target.wants/systemd-machine-tags.service
 %endif
 %{_unitdir}/system-install.target
