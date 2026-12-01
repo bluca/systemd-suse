@@ -126,10 +126,17 @@
 %if %{with upstream}
 %{_mandir}/man5/report-geoip.conf.5.gz
 %{_mandir}/man5/report-geoip.conf.d.5.gz
+%{_mandir}/man5/sysupdate.component.5.gz
 %endif
 %{_mandir}/man5/sysupdate.components.5.gz
 %{_mandir}/man5/sysupdate.d.5.gz
+%if %{with upstream}
+%{_mandir}/man5/sysupdate.feature.5.gz
+%endif
 %{_mandir}/man5/sysupdate.features.5.gz
+%if %{with upstream}
+%{_mandir}/man5/sysupdate.transfer.5.gz
+%endif
 %{_mandir}/man7/systemd.mstack.7.gz
 %{_mandir}/man8/systemd-bsod.8.gz
 %{_mandir}/man8/systemd-bsod.service.8.gz
@@ -352,9 +359,6 @@
 %endif
 %{_unitdir}/sysinit.target.wants/clonesetup.target
 %if %{with upstream}
-%if %{without bootstrap}
-%{_unitdir}/sysinit.target.wants/systemd-keyring-setup.service
-%endif
 %{_unitdir}/sysinit.target.wants/systemd-machine-tags.service
 %endif
 %{_unitdir}/system-install.target
